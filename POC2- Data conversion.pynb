@@ -1,0 +1,69 @@
+import pandas as pd
+from google.colab import files, drive
+import time
+import random
+from faker import Faker  # <-- Import Faker
+
+# Initialize Faker
+fake = Faker()
+
+# Function to generate random email based on name and emp_id (optional, Faker can also generate emails)
+def generate_email(name, emp_id):
+    clean_name = name.lower().replace(' ', '.')
+    domain = 'example.com'
+    return f"{clean_name}{emp_id}@{domain}"
+
+
+num_rows = 40000
+
+
+names = [fake.name() for _ in range(num_rows)]
+
+
+employee_ids = [str(random.randint(100000, 999999)) for _ in range(num_rows)]
+
+
+
+
+emails = [generate_email(name, emp_id) for name, emp_id in zip(names, employee_ids)]
+
+# Create DataFrame
+df = pd.DataFrame({
+    'Employee Name': names,
+    'Employee ID': employee_ids,
+    'Email': emails
+})
+
+print("Sample dataset preview:")
+print(df.head())
+
+# Step 2: Export to CSV and Excel with timing
+start_time = time.time()
+
+csv_filename = 'employee_dataset.csv'
+excel_filename = 'employee_dataset.xlsx'
+
+df.to_csv(csv_filename, index=False)
+df.to_excel(excel_filename, index=False, engine='xlsxwriter')
+
+end_time = time.time()
+elapsed = end_time - start_time
+
+print(f"\nExport completed in {elapsed:.2f} seconds.")
+
+
+print("\nDownloading files...")
+files.download(csv_filename)
+files.download(excel_filename)
+
+
+mount_drive = input("\nSave files to Google Drive? (yes/no): ").strip().lower()
+if mount_drive == 'yes':
+    drive.mount('/content/drive')
+    drive_csv_path = '/content/drive/My Drive/employee_dataset.csv'
+    drive_excel_path = '/content/drive/My Drive/employee_dataset.xlsx'
+    df.to_csv(drive_csv_path, index=False)
+    df.to_excel(drive_excel_path, index=False, engine='xlsxwriter')
+    print(f"Files saved to Google Drive:\n{drive_csv_path}\n{drive_excel_path}")
+else:
+    print("Files not saved to Google Drive. They remain temporarily in Colab VM.")
